@@ -120,7 +120,9 @@ loop_start:
 #define SETPROCATTR_TYPE_lsmid	int lsmid, const char *name, void *value, size_t size
 __overloaded static int ksu_setprocattr_lsmid(SETPROCATTR_TYPE_lsmid)
 {
-	ksu_hide_setprocattr_inline(name, value, size);
+	int ret = ksu_hide_setprocattr_inline(name, value, size);
+	if (ret)
+		return ret;
 
 	assume(!!&security_setprocattr);
 	return ((typeof(ksu_setprocattr_lsmid) *)(void *)security_setprocattr)(lsmid, name, value, size);
@@ -129,7 +131,9 @@ __overloaded static int ksu_setprocattr_lsmid(SETPROCATTR_TYPE_lsmid)
 #define SETPROCATTR_TYPE_lsm	const char *lsm, const char *name, void *value, size_t size
 __overloaded static int ksu_setprocattr_lsm(SETPROCATTR_TYPE_lsm)
 {
-	ksu_hide_setprocattr_inline(name, value, size);
+	int ret = ksu_hide_setprocattr_inline(name, value, size);
+	if (ret)
+		return ret;
 
 	assume(!!&security_setprocattr);
 	return ((typeof(ksu_setprocattr_lsm) *)(void *)security_setprocattr)(lsm, name, value, size);
@@ -138,7 +142,9 @@ __overloaded static int ksu_setprocattr_lsm(SETPROCATTR_TYPE_lsm)
 #define SETPROCATTR_TYPE_name	const char *name, void *value, size_t size
 __overloaded static int ksu_setprocattr_name(SETPROCATTR_TYPE_name)
 {
-	ksu_hide_setprocattr_inline(name, value, size);
+	int ret = ksu_hide_setprocattr_inline(name, value, size);
+	if (ret)
+		return ret;
 
 	assume(!!&security_setprocattr);
 	return ((typeof(ksu_setprocattr_name) *)(void *)security_setprocattr)(name, value, size);

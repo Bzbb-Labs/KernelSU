@@ -250,9 +250,18 @@ check_rule:
 	if (types_only)
 		return false;
 
-	// double strstr
+	/* Only the source and target context fields are meaningful for the
+	 * access hook. Never scan the ignored tail after the request fields. */
 	const char *str2 = strnchr(str, limit, ' ');
 	if (!str2)
+		return false;
+
+	const char *tcon = str2 + 1;
+	size_t tcon_limit = limit - (size_t)(tcon - str);
+	const char *str3 = strnchr(tcon, tcon_limit, ' ');
+	if (str3)
+		tcon_limit = (size_t)(str3 - tcon);
+	if (!tcon_limit)
 		return false;
 
 { // scope++
@@ -268,7 +277,8 @@ check_rule:
 		const char *tgt_rule = src_rule + src_sz;
 		size_t tgt_sz = strlen(tgt_rule) + 1;
 
-		if (strnstr(str, src_rule, str2 - str) && strnstr(str2 + 1, tgt_rule, limit - (str2 - str)))
+		if (strnstr(str, src_rule, (size_t)(str2 - str)) &&
+		    strnstr(tcon, tgt_rule, tcon_limit))
 			return true;
 
 		offset = offset + src_sz + tgt_sz;

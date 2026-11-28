@@ -68,13 +68,17 @@ capability_fn:
 static void *setprocattr_fn __read_mostly = nullptr;
 __overloaded static __nocfi int ksu_setprocattr_new(const char *name, void *value, size_t size)
 {
-	ksu_hide_setprocattr_inline(name, value, size);
+	int ret = ksu_hide_setprocattr_inline(name, value, size);
+	if (ret)
+		return ret;
 	return ((typeof(ksu_setprocattr_new) *)setprocattr_fn)(name, value, size);
 }
 
 __overloaded static __nocfi int ksu_setprocattr_task(struct task_struct *p, char *name, void *value, size_t size)
 {
-	ksu_hide_setprocattr_inline(name, value, size);
+	int ret = ksu_hide_setprocattr_inline(name, value, size);
+	if (ret)
+		return ret;
 	return ((typeof(ksu_setprocattr_task) *)setprocattr_fn)(p, name, value, size);
 }
 
