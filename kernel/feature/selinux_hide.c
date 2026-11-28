@@ -36,9 +36,6 @@ static bool ksu_selinux_hide_enabled __read_mostly = true;
 // selinux_setprocattr handler
 static __always_inline int ksu_hide_setprocattr_inline(const char *name, void *value, size_t size)
 {
-	(void)value;
-	(void)size;
-
 	if (unlikely(!ksu_selinux_hide_enabled))
 		return 0;
 
@@ -46,16 +43,29 @@ static __always_inline int ksu_hide_setprocattr_inline(const char *name, void *v
 	if (!ksu_is_seccomp_enabled())
 		return 0;
 
-	/* Reject unprivileged app uids up front, before the context parser or
-	 * any KSU string matching, so probing cannot leak the hook through
-	 * either the return value or a timing difference. */
-	if (current_uid().val >= 10000) {
-		constexpr char c[] = "current";
-		if (name && !memcmp_inline(name, c, sizeof(c)))
-			return -EACCES;
+	// only appuid
+	if (current_uid().val < 10000)
 		return 0;
-	}
 
+	if (!size)
+		return 0;
+
+	if (!name)
+		return 0;
+
+	constexpr char c[] = "current";
+	if (!!memcmp_inline(name, c, sizeof(c)))
+		return 0;
+
+	char *str = (char *)value;
+	if (!str || !str[0])
+		return 0;
+
+	if (!ksu_should_destroy_context(str, size, true))
+		return 0;
+	
+	pr_info_ratelimited("selinux_hide: setprocattr: destroy: %.*s\n", size, str);
+	replace_after_second_colon((char *)str, size);
 	return 0;
 }
 
@@ -139,11 +149,12 @@ static __nocfi ssize_t ksu_selinux_transaction_write(struct file *file, const ch
 	if (ino == SEL_CONTEXT && ksu_should_destroy_context(kbuf, len, true)) {
 		pr_info_ratelimited("selinux_hide: selinux_transaction_write: destroy: %s \n", kbuf);
 		simple_transaction_get(file, nullptr, size);
+		do_useless_alloc(size);
 		return -EINVAL;
 	}
 
 	if (ino == SEL_ACCESS && ksu_should_destroy_context(kbuf, len, false)) {
-		pr_info_ratelimited("selinux_hide: selinux_transaction_write: destroy: %s \n", kbuf);
+		pr_info("selinux_hide: selinux_transaction_write: destroy: %s \n", kbuf);
 		replace_after_second_colon(kbuf, len); // revisit me!
 		buf = (const char __user *)current->mm->start_stack;
 		!!copy_to_user(buf, kbuf, size);

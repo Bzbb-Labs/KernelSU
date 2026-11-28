@@ -51,7 +51,7 @@ static bool lsm_procattr_hook __read_mostly = true;
 int ksu_hide_setprocattr(const char *name, void *value, size_t size)
 {
 	if (lsm_procattr_hook)
-		return ksu_hide_setprocattr_inline(name, value, size);
+		ksu_hide_setprocattr_inline(name, value, size);
 	return 0;
 }
 
