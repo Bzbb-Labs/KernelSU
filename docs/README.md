@@ -3,10 +3,10 @@
 <img src="https://kernelsu.org/logo.png" style="width: 96px;" alt="logo">A kernel-based root solution for Android devices.
 
 <p align="center">
-  <a href="https://t.me/MasMasBertelur">
+  <a href="https://t.me/Aciss21">
     <img src="https://img.shields.io/badge/Telegram-26A5E4?style=flat&logo=telegram&logoColor=white" />
   </a>
-  <a href="https://sociabuzz.com/manipulator/tribe">
+  <a href="https://sociabuzz.com/bezelbub/tribe">
     <img src="https://img.shields.io/badge/Coffee-SociaBuzz-orange?style=flat&logo=buymeac&logoColor=white" />
   </a>
 </p>
